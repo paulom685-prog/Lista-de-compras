@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-    <title>Lista de Compras — Comércio Inteligente</title>
+    <title>Compras + Lista de Desejos com Finalização</title>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700;900&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
     <style>
@@ -24,10 +24,11 @@
             --accent: #00d48a;
             --accent-dim: rgba(0, 212, 138, 0.12);
             --accent-glow: rgba(0, 212, 138, 0.25);
+            --desire: #f59e0b;
+            --desire-dim: rgba(245, 158, 11, 0.12);
             --danger: #ff4d6a;
             --danger-dim: rgba(255, 77, 106, 0.12);
             --warning: #ffb347;
-            --warning-dim: rgba(255, 179, 71, 0.12);
             --info: #47b8ff;
             --radius: 12px;
             --radius-sm: 8px;
@@ -41,7 +42,6 @@
             overflow-x: hidden;
         }
 
-        /* Fundo animado */
         .bg-orbs {
             position: fixed;
             top: 0;
@@ -73,7 +73,7 @@
         .bg-orbs .orb:nth-child(2) {
             width: 400px;
             height: 400px;
-            background: #ff4d6a;
+            background: var(--danger);
             bottom: -100px;
             right: -80px;
             animation-duration: 20s;
@@ -83,7 +83,7 @@
         .bg-orbs .orb:nth-child(3) {
             width: 300px;
             height: 300px;
-            background: #47b8ff;
+            background: var(--desire);
             top: 40%;
             left: 50%;
             animation-duration: 22s;
@@ -113,7 +113,7 @@
         .app-container {
             position: relative;
             z-index: 1;
-            max-width: 960px;
+            max-width: 1000px;
             margin: 0 auto;
             padding: 24px 16px 80px;
         }
@@ -127,7 +127,7 @@
         header .logo-icon {
             width: 56px;
             height: 56px;
-            background: var(--accent);
+            background: linear-gradient(135deg, var(--accent), var(--desire));
             border-radius: 16px;
             display: inline-flex;
             align-items: center;
@@ -164,9 +164,63 @@
             font-size: 0.95rem;
         }
 
+        /* Abas */
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 28px;
+            background: var(--card);
+            padding: 8px;
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+        }
+
+        .tab-btn {
+            flex: 1;
+            background: transparent;
+            border: none;
+            padding: 12px 20px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--fg-muted);
+            cursor: pointer;
+            border-radius: var(--radius-sm);
+            transition: all 0.25s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .tab-btn i {
+            font-size: 1.1rem;
+        }
+
+        .tab-btn.active {
+            background: var(--bg2);
+            color: var(--accent);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+        .tab-pane {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .tab-pane.active-pane {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Cards de resumo (apenas na aba compras) */
         .summary-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
             gap: 12px;
             margin-bottom: 28px;
         }
@@ -188,23 +242,7 @@
             left: 0;
             width: 100%;
             height: 3px;
-        }
-
-        .summary-card:nth-child(1)::before {
             background: var(--accent);
-        }
-
-        .summary-card:nth-child(2)::before {
-            background: var(--warning);
-        }
-
-        .summary-card:nth-child(3)::before {
-            background: var(--info);
-        }
-
-        .summary-card:hover {
-            transform: translateY(-2px);
-            border-color: var(--fg-muted);
         }
 
         .summary-card .sc-label {
@@ -216,10 +254,6 @@
             display: flex;
             align-items: center;
             gap: 6px;
-        }
-
-        .summary-card .sc-label i {
-            font-size: 0.85rem;
         }
 
         .summary-card .sc-value {
@@ -279,8 +313,7 @@
             letter-spacing: 0.5px;
         }
 
-        .form-group input,
-        .form-group textarea {
+        .form-group input {
             background: var(--bg2);
             border: 1px solid var(--border);
             border-radius: var(--radius-sm);
@@ -292,8 +325,7 @@
             outline: none;
         }
 
-        .form-group input:focus,
-        .form-group textarea:focus {
+        .form-group input:focus {
             border-color: var(--accent);
             box-shadow: 0 0 0 3px var(--accent-dim);
         }
@@ -306,7 +338,6 @@
             display: flex;
             align-items: center;
             gap: 10px;
-            min-height: 48px;
         }
 
         .suggestion-box i {
@@ -383,7 +414,6 @@
             font-family: 'DM Sans', sans-serif;
             font-size: 0.9rem;
             outline: none;
-            transition: all 0.25s;
         }
 
         .search-box input:focus {
@@ -400,7 +430,6 @@
             font-family: 'DM Sans', sans-serif;
             font-size: 0.85rem;
             cursor: pointer;
-            transition: all 0.25s;
             display: flex;
             align-items: center;
             gap: 6px;
@@ -418,7 +447,7 @@
         }
 
         .list-section {
-            margin-bottom: 24px;
+            margin-bottom: 28px;
         }
 
         .list-header {
@@ -458,7 +487,6 @@
             font-size: 0.8rem;
             font-weight: 600;
             cursor: pointer;
-            transition: all 0.25s;
             display: flex;
             align-items: center;
             gap: 6px;
@@ -504,16 +532,13 @@
             opacity: 1;
         }
 
-        @keyframes itemIn {
-            from {
-                opacity: 0;
-                transform: translateY(12px);
-            }
+        .wishlist-card::before {
+            background: var(--desire);
+        }
 
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
+        @keyframes itemIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
         }
 
         .item-card.removing {
@@ -521,13 +546,10 @@
         }
 
         @keyframes itemOut {
-            to {
-                opacity: 0;
-                transform: translateX(40px) scale(0.95);
-            }
+            to { opacity: 0; transform: translateX(40px) scale(0.95); }
         }
 
-        .item-info .item-desc {
+        .item-desc {
             font-weight: 600;
             font-size: 1.05rem;
             margin-bottom: 8px;
@@ -548,20 +570,10 @@
             gap: 5px;
         }
 
-        .detail .highlight-green {
-            color: var(--accent);
-            font-weight: 600;
-        }
-
-        .detail .highlight-yellow {
-            color: var(--warning);
-            font-weight: 600;
-        }
-
-        .detail .highlight-blue {
-            color: var(--info);
-            font-weight: 600;
-        }
+        .highlight-green { color: var(--accent); font-weight: 600; }
+        .highlight-yellow { color: var(--warning); font-weight: 600; }
+        .highlight-blue { color: var(--info); font-weight: 600; }
+        .highlight-desire { color: var(--desire); font-weight: 600; }
 
         .item-actions {
             display: flex;
@@ -603,6 +615,17 @@
             background: var(--accent-dim);
         }
 
+        .btn-buy {
+            background: var(--desire-dim);
+            border-color: var(--desire);
+            color: var(--desire);
+        }
+        .btn-buy:hover {
+            background: var(--desire);
+            color: var(--bg);
+            border-color: var(--desire);
+        }
+
         .empty-state {
             text-align: center;
             padding: 60px 20px;
@@ -639,43 +662,18 @@
             min-width: 260px;
         }
 
-        .toast.success {
-            border-left: 3px solid var(--accent);
-        }
-
-        .toast.success i {
-            color: var(--accent);
-        }
-
-        .toast.error {
-            border-left: 3px solid var(--danger);
-        }
-
-        .toast.error i {
-            color: var(--danger);
-        }
-
-        .toast.removing {
-            animation: toastOut 0.3s ease-in forwards;
-        }
+        .toast.success { border-left: 3px solid var(--accent); }
+        .toast.success i { color: var(--accent); }
+        .toast.error { border-left: 3px solid var(--danger); }
+        .toast.error i { color: var(--danger); }
+        .toast.removing { animation: toastOut 0.3s ease-in forwards; }
 
         @keyframes toastIn {
-            from {
-                opacity: 0;
-                transform: translateX(40px);
-            }
-
-            to {
-                opacity: 1;
-                transform: translateX(0);
-            }
+            from { opacity: 0; transform: translateX(40px); }
+            to { opacity: 1; transform: translateX(0); }
         }
-
         @keyframes toastOut {
-            to {
-                opacity: 0;
-                transform: translateX(40px);
-            }
+            to { opacity: 0; transform: translateX(40px); }
         }
 
         .modal-overlay {
@@ -694,16 +692,6 @@
             animation: fadeIn 0.25s ease;
         }
 
-        @keyframes fadeIn {
-            from {
-                opacity: 0;
-            }
-
-            to {
-                opacity: 1;
-            }
-        }
-
         .modal-content {
             background: var(--card);
             border: 1px solid var(--border);
@@ -715,15 +703,8 @@
         }
 
         @keyframes modalSlide {
-            from {
-                transform: translateY(20px);
-                opacity: 0;
-            }
-
-            to {
-                transform: translateY(0);
-                opacity: 1;
-            }
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
         }
 
         .modal-content h3 {
@@ -748,10 +729,7 @@
             border: 1px solid var(--border);
             border-radius: var(--radius-sm);
             padding: 10px 20px;
-            font-family: 'DM Sans', sans-serif;
-            font-size: 0.9rem;
             cursor: pointer;
-            transition: all 0.2s;
         }
 
         .btn-save {
@@ -760,46 +738,17 @@
             border: none;
             border-radius: var(--radius-sm);
             padding: 10px 20px;
-            font-family: 'DM Sans', sans-serif;
-            font-size: 0.9rem;
             font-weight: 700;
             cursor: pointer;
         }
 
         @media (max-width: 600px) {
-            .form-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .summary-grid {
-                grid-template-columns: 1fr;
-            }
-
-            header h1 {
-                font-size: 1.5rem;
-            }
-
-            .item-card {
-                grid-template-columns: 1fr;
-            }
-
-            .item-actions {
-                flex-direction: row;
-                justify-content: flex-start;
-            }
-        }
-
-        ::-webkit-scrollbar {
-            width: 6px;
-        }
-
-        ::-webkit-scrollbar-track {
-            background: var(--bg);
-        }
-
-        ::-webkit-scrollbar-thumb {
-            background: var(--border);
-            border-radius: 3px;
+            .form-grid { grid-template-columns: 1fr; }
+            .summary-grid { grid-template-columns: 1fr; }
+            header h1 { font-size: 1.5rem; }
+            .item-card { grid-template-columns: 1fr; }
+            .item-actions { flex-direction: row; justify-content: flex-start; }
+            .tab-btn { font-size: 0.85rem; padding: 8px 12px; }
         }
     </style>
 </head>
@@ -812,109 +761,90 @@
 
     <div class="app-container">
         <header>
-            <div class="logo-icon"><i class="fas fa-cart-shopping"></i></div>
-            <h1>Lista de Compras</h1>
-            <p>Gerencie suas compras e calcule o preço de venda ideal</p>
+            <div class="logo-icon"><i class="fas fa-store"></i></div>
+            <h1>Compras & Lista de Desejos</h1>
+            <p>Organize desejos e finalize pedidos automáticos para o estoque</p>
         </header>
 
-        <section class="summary-grid">
-            <div class="summary-card">
-                <div class="sc-label"><i class="fas fa-boxes-stacked"></i> Total de Itens</div>
-                <div class="sc-value" id="totalItems">0</div>
-            </div>
-            <div class="summary-card">
-                <div class="sc-label"><i class="fas fa-cash-register"></i> Custo Total</div>
-                <div class="sc-value" id="totalCost">R$ 0,00</div>
-            </div>
-            <div class="summary-card">
-                <div class="sc-label"><i class="fas fa-chart-line"></i> Receita Esperada</div>
-                <div class="sc-value" id="totalRevenue">R$ 0,00</div>
-            </div>
-        </section>
-
-        <section class="form-section">
-            <div class="form-title"><i class="fas fa-plus-circle"></i> Adicionar Produto</div>
-            <div class="form-grid">
-                <div class="form-group full">
-                    <label for="descricao">Descrição</label>
-                    <input type="text" id="descricao" placeholder="Ex: Camiseta branca GG" autocomplete="off">
-                </div>
-                <div class="form-group">
-                    <label for="quantidade">Quantidade</label>
-                    <input type="number" id="quantidade" placeholder="0" min="1" step="1">
-                </div>
-                <div class="form-group">
-                    <label for="precoCompra">Preço de Compra (un.)</label>
-                    <input type="number" id="precoCompra" placeholder="0,00" min="0" step="0.01">
-                </div>
-                <div class="form-group">
-                    <label for="margem">Margem de Lucro (%)</label>
-                    <input type="number" id="margem" placeholder="50" min="0" step="1" value="50">
-                </div>
-                <div class="form-group">
-                    <div class="suggestion-box">
-                        <i class="fas fa-tag"></i>
-                        <div>
-                            <div class="sug-label">Sugestão de Preço de Venda</div>
-                            <div class="sug-value" id="sugestaoVenda">R$ 0,00</div>
-                        </div>
-                    </div>
-                </div>
-                <button class="btn-add" id="btnAdd" type="button"><i class="fas fa-plus"></i> Adicionar à Lista</button>
-            </div>
-        </section>
-
-        <div class="toolbar">
-            <div class="search-box">
-                <i class="fas fa-search"></i>
-                <input type="text" id="searchInput" placeholder="Buscar produto...">
-            </div>
-            <button class="sort-btn" id="sortBtn"><i class="fas fa-arrow-down-short-wide"></i> Preço (Compra)</button>
+        <!-- Abas -->
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="compras"><i class="fas fa-shopping-bag"></i> Compras (Estoque)</button>
+            <button class="tab-btn" data-tab="desejos"><i class="fas fa-heart"></i> Lista de Desejos</button>
         </div>
 
-        <section class="list-section">
-            <div class="list-header">
-                <h2>Produtos <span class="count" id="listCount">0</span></h2>
-                <button class="btn-clear" id="btnClear"><i class="fas fa-trash-can"></i> Limpar Tudo</button>
+        <!-- Aba: Compras (Estoque) -->
+        <div id="tab-compras" class="tab-pane active-pane">
+            <div class="summary-grid">
+                <div class="summary-card"><div class="sc-label"><i class="fas fa-boxes-stacked"></i> Total Itens</div><div class="sc-value" id="totalItems">0</div></div>
+                <div class="summary-card"><div class="sc-label"><i class="fas fa-cash-register"></i> Custo Total</div><div class="sc-value" id="totalCost">R$ 0,00</div></div>
+                <div class="summary-card"><div class="sc-label"><i class="fas fa-chart-line"></i> Receita Esperada</div><div class="sc-value" id="totalRevenue">R$ 0,00</div></div>
             </div>
-            <div class="item-list" id="itemList"></div>
-        </section>
+
+            <div class="form-section">
+                <div class="form-title"><i class="fas fa-plus-circle"></i> Adicionar Produto</div>
+                <div class="form-grid">
+                    <div class="form-group full"><label>Descrição</label><input type="text" id="descricao" placeholder="Ex: Camiseta branca GG" autocomplete="off"></div>
+                    <div class="form-group"><label>Quantidade</label><input type="number" id="quantidade" placeholder="0" min="1" step="1"></div>
+                    <div class="form-group"><label>Preço de Compra (un.)</label><input type="number" id="precoCompra" placeholder="0,00" min="0" step="0.01"></div>
+                    <div class="form-group"><label>Margem de Lucro (%)</label><input type="number" id="margem" placeholder="50" min="0" step="1" value="50"></div>
+                    <div class="form-group"><div class="suggestion-box"><i class="fas fa-tag"></i><div><div class="sug-label">Sugestão de Preço de Venda</div><div class="sug-value" id="sugestaoVenda">R$ 0,00</div></div></div></div>
+                    <button class="btn-add" id="btnAdd"><i class="fas fa-plus"></i> Adicionar ao Estoque</button>
+                </div>
+            </div>
+
+            <div class="toolbar">
+                <div class="search-box"><i class="fas fa-search"></i><input type="text" id="searchInput" placeholder="Buscar produto..."></div>
+                <button class="sort-btn" id="sortBtn"><i class="fas fa-arrow-down-short-wide"></i> Preço (Compra)</button>
+            </div>
+
+            <div class="list-section">
+                <div class="list-header"><h2>Produtos em Estoque <span class="count" id="listCount">0</span></h2><button class="btn-clear" id="btnClear"><i class="fas fa-trash-can"></i> Limpar Estoque</button></div>
+                <div class="item-list" id="itemList"></div>
+            </div>
+        </div>
+
+        <!-- Aba: Lista de Desejos (com botão de finalização) -->
+        <div id="tab-desejos" class="tab-pane">
+            <div class="form-section" style="border-top-color: var(--desire);">
+                <div class="form-title"><i class="fas fa-heart" style="color: var(--desire);"></i> Adicionar à Lista de Desejos</div>
+                <div class="form-grid">
+                    <div class="form-group full"><label>Produto desejado</label><input type="text" id="desejoDesc" placeholder="Ex: Notebook Gamer, Fone Bluetooth" autocomplete="off"></div>
+                    <div class="form-group"><label>Quantidade (opcional)</label><input type="number" id="desejoQtd" placeholder="1" min="1" step="1" value="1"></div>
+                    <button class="btn-add" id="btnAddDesejo" style="background: var(--desire);"><i class="fas fa-plus"></i> Adicionar à Lista de Desejos</button>
+                </div>
+            </div>
+
+            <div class="toolbar">
+                <div class="search-box"><i class="fas fa-search"></i><input type="text" id="searchDesejo" placeholder="Buscar na lista de desejos..."></div>
+                <button class="sort-btn" id="finalizarTodosBtn" style="background: var(--desire); color: var(--bg); border-color: var(--desire);"><i class="fas fa-cart-arrow-down"></i> Finalizar Todos</button>
+            </div>
+
+            <div class="list-section">
+                <div class="list-header"><h2><i class="fas fa-gift" style="color: var(--desire);"></i> Meus Desejos <span class="count" id="desejoCount">0</span></h2><button class="btn-clear" id="btnClearDesejos"><i class="fas fa-trash-can"></i> Limpar Lista</button></div>
+                <div class="item-list" id="desejoList"></div>
+            </div>
+        </div>
     </div>
 
     <div class="toast-container" id="toastContainer"></div>
 
     <script>
-        // ---------- SEGURANÇA: escape HTML para prevenir XSS ----------
-        function escapeHtml(str) {
-            if (!str) return '';
-            return str.replace(/[&<>]/g, function(m) {
-                if (m === '&') return '&amp;';
-                if (m === '<') return '&lt;';
-                if (m === '>') return '&gt;';
-                return m;
-            }).replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, function(c) {
-                return c;
-            });
-        }
+        // ----- XSS seguro -----
+        const escapeHtml = (str) => !str ? '' : str.replace(/[&<>]/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;' }[m]));
+        const escapeAttr = (str) => String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 
-        function escapeAttr(str) {
-            if (!str) return '';
-            return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-        }
+        // ----- Storage -----
+        let items = JSON.parse(localStorage.getItem('compras_items_v2') || '[]');
+        let desejos = JSON.parse(localStorage.getItem('lista_desejos_v2') || '[]');
+        let sortAsc = true, sortActive = false;
 
-        // ---------- Estado ----------
-        let items = JSON.parse(localStorage.getItem('compras_items') || '[]');
-        let sortAsc = true;
-        let sortActive = false;
-
-        // DOM elements
+        // DOM Compras
         const descricaoEl = document.getElementById('descricao');
         const quantidadeEl = document.getElementById('quantidade');
         const precoCompraEl = document.getElementById('precoCompra');
         const margemEl = document.getElementById('margem');
-        const sugestaoVendaEl = document.getElementById('sugestaoVenda');
+        const sugestaoSpan = document.getElementById('sugestaoVenda');
         const btnAdd = document.getElementById('btnAdd');
-        const itemListEl = document.getElementById('itemList');
         const totalItemsEl = document.getElementById('totalItems');
         const totalCostEl = document.getElementById('totalCost');
         const totalRevenueEl = document.getElementById('totalRevenue');
@@ -922,323 +852,257 @@
         const searchInput = document.getElementById('searchInput');
         const sortBtn = document.getElementById('sortBtn');
         const btnClear = document.getElementById('btnClear');
+        const itemListEl = document.getElementById('itemList');
+
+        // DOM Desejos
+        const desejoDesc = document.getElementById('desejoDesc');
+        const desejoQtd = document.getElementById('desejoQtd');
+        const btnAddDesejo = document.getElementById('btnAddDesejo');
+        const searchDesejo = document.getElementById('searchDesejo');
+        const desejoCountEl = document.getElementById('desejoCount');
+        const btnClearDesejos = document.getElementById('btnClearDesejos');
+        const desejoListEl = document.getElementById('desejoList');
+        const finalizarTodosBtn = document.getElementById('finalizarTodosBtn');
+
         const toastContainer = document.getElementById('toastContainer');
 
-        // ---------- Utilitários ----------
-        function formatCurrency(value) {
-            return 'R$ ' + value.toFixed(2).replace('.', ',');
-        }
+        // ----- Helper comum -----
+        function formatCurrency(v) { return 'R$ ' + v.toFixed(2).replace('.', ','); }
+        function calcSugestao(preco, margem) { return (parseFloat(preco)||0) * (1 + (parseFloat(margem)||0)/100); }
 
-        function calcSugestao(precoCompra, margem) {
-            const compra = parseFloat(precoCompra) || 0;
-            const marg = parseFloat(margem) || 0;
-            return compra * (1 + marg / 100);
-        }
-
-        function saveToStorage() {
-            localStorage.setItem('compras_items', JSON.stringify(items));
-        }
-
-        function showToast(message, type = 'success') {
-            const safeMessage = escapeHtml(message);
+        function showToast(msg, type='success') {
             const toast = document.createElement('div');
             toast.className = `toast ${type}`;
-            const icon = type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle';
-            toast.innerHTML = `<i class="fas ${icon}"></i><span>${safeMessage}</span>`;
+            toast.innerHTML = `<i class="fas ${type==='success'?'fa-check-circle':'fa-exclamation-circle'}"></i><span>${escapeHtml(msg)}</span>`;
             toastContainer.appendChild(toast);
-            setTimeout(() => {
-                toast.classList.add('removing');
-                setTimeout(() => toast.remove(), 300);
-            }, 2800);
+            setTimeout(() => { toast.classList.add('removing'); setTimeout(() => toast.remove(), 300); }, 2800);
         }
 
-        // Atualiza sugestão em tempo real
-        function updateSugestao() {
-            const compra = parseFloat(precoCompraEl.value) || 0;
-            const marg = parseFloat(margemEl.value) || 0;
-            const sugestao = calcSugestao(compra, marg);
-            sugestaoVendaEl.textContent = formatCurrency(sugestao);
+        function saveAll() {
+            localStorage.setItem('compras_items_v2', JSON.stringify(items));
+            localStorage.setItem('lista_desejos_v2', JSON.stringify(desejos));
         }
 
+        // ----- Compras (Estoque) - funções já existentes (adaptadas) -----
+        function updateSugestao() { sugestaoSpan.textContent = formatCurrency(calcSugestao(precoCompraEl.value, margemEl.value)); }
         precoCompraEl.addEventListener('input', updateSugestao);
         margemEl.addEventListener('input', updateSugestao);
+        updateSugestao();
 
-        // ---------- Adicionar Item ----------
         function addItem() {
-            let descricao = descricaoEl.value.trim();
-            const quantidade = parseInt(quantidadeEl.value) || 0;
-            const precoCompra = parseFloat(precoCompraEl.value) || 0;
+            const desc = descricaoEl.value.trim();
+            const qtd = parseInt(quantidadeEl.value) || 0;
+            const preco = parseFloat(precoCompraEl.value) || 0;
             const margem = parseFloat(margemEl.value) || 0;
-
-            if (!descricao) {
-                showToast('Preencha a descrição do produto.', 'error');
-                descricaoEl.focus();
-                return;
-            }
-            if (quantidade <= 0) {
-                showToast('Informe uma quantidade válida.', 'error');
-                quantidadeEl.focus();
-                return;
-            }
-            if (precoCompra <= 0) {
-                showToast('Informe o preço de compra.', 'error');
-                precoCompraEl.focus();
-                return;
-            }
-
-            const sugestaoVenda = calcSugestao(precoCompra, margem);
-            const item = {
-                id: Date.now() + Math.random(),
-                descricao: descricao,
-                quantidade,
-                precoCompra,
-                margem,
-                sugestaoVenda
-            };
-
-            items.unshift(item);
-            saveToStorage();
-            renderList();
-            updateSummary();
-
-            // Reset form
-            descricaoEl.value = '';
-            quantidadeEl.value = '';
-            precoCompraEl.value = '';
-            margemEl.value = '50';
-            updateSugestao();
-            descricaoEl.focus();
-
-            showToast(`"${escapeHtml(descricao)}" adicionado à lista!`);
+            if (!desc) { showToast('Preencha a descrição.', 'error'); descricaoEl.focus(); return; }
+            if (qtd <= 0) { showToast('Quantidade inválida.', 'error'); quantidadeEl.focus(); return; }
+            if (preco <= 0) { showToast('Preço de compra inválido.', 'error'); precoCompraEl.focus(); return; }
+            items.unshift({ id: Date.now()+Math.random(), descricao: desc, quantidade: qtd, precoCompra: preco, margem: margem, sugestaoVenda: calcSugestao(preco, margem) });
+            saveAll(); renderCompras(); resetForm();
+            showToast(`"${escapeHtml(desc)}" adicionado ao estoque.`);
         }
-
+        function resetForm() { descricaoEl.value = ''; quantidadeEl.value = ''; precoCompraEl.value = ''; margemEl.value = '50'; updateSugestao(); descricaoEl.focus(); }
         btnAdd.addEventListener('click', addItem);
-        descricaoEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') addItem(); });
 
-        // ---------- Remover / Editar (globais para inline onclick) ----------
-        window.removeItem = function(id) {
-            const itemToRemove = items.find(i => i.id === id);
-            if (!itemToRemove) return;
-            const card = document.querySelector(`[data-id="${id}"]`);
-            if (card) {
-                card.classList.add('removing');
-                setTimeout(() => {
-                    items = items.filter(i => i.id !== id);
-                    saveToStorage();
-                    renderList();
-                    updateSummary();
-                    showToast(`"${escapeHtml(itemToRemove.descricao)}" removido.`, 'error');
-                }, 300);
-            } else {
-                items = items.filter(i => i.id !== id);
-                saveToStorage();
-                renderList();
-                updateSummary();
-                showToast(`Produto removido.`, 'error');
-            }
-        };
-
-        window.editItem = function(id) {
+        window.removeItem = (id) => {
             const item = items.find(i => i.id === id);
             if (!item) return;
-
-            const overlay = document.createElement('div');
-            overlay.className = 'modal-overlay';
-            const safeDesc = escapeAttr(item.descricao);
-            overlay.innerHTML = `
-                <div class="modal-content">
-                    <h3><i class="fas fa-pen-to-square"></i> Editar Produto</h3>
-                    <div class="form-grid">
-                        <div class="form-group full">
-                            <label>Descrição</label>
-                            <input type="text" id="editDesc" value="${safeDesc}">
-                        </div>
-                        <div class="form-group">
-                            <label>Quantidade</label>
-                            <input type="number" id="editQtd" value="${item.quantidade}" min="1" step="1">
-                        </div>
-                        <div class="form-group">
-                            <label>Preço de Compra (un.)</label>
-                            <input type="number" id="editPreco" value="${item.precoCompra}" min="0" step="0.01">
-                        </div>
-                        <div class="form-group full">
-                            <label>Margem de Lucro (%)</label>
-                            <input type="number" id="editMargem" value="${item.margem}" min="0" step="1">
-                        </div>
-                    </div>
-                    <div class="modal-actions">
-                        <button class="btn-cancel" id="editCancel">Cancelar</button>
-                        <button class="btn-save" id="editSave">Salvar</button>
-                    </div>
-                </div>
-            `;
+            items = items.filter(i => i.id !== id);
+            saveAll(); renderCompras();
+            showToast(`"${escapeHtml(item.descricao)}" removido.`, 'error');
+        };
+        window.editItem = (id) => {
+            const item = items.find(i => i.id === id);
+            if (!item) return;
+            const overlay = document.createElement('div'); overlay.className = 'modal-overlay';
+            overlay.innerHTML = `<div class="modal-content"><h3><i class="fas fa-pen-to-square"></i> Editar Produto</h3>
+                <div class="form-grid"><div class="form-group full"><label>Descrição</label><input type="text" id="editDesc" value="${escapeAttr(item.descricao)}"></div>
+                <div class="form-group"><label>Quantidade</label><input type="number" id="editQtd" value="${item.quantidade}" min="1" step="1"></div>
+                <div class="form-group"><label>Preço de Compra</label><input type="number" id="editPreco" value="${item.precoCompra}" min="0" step="0.01"></div>
+                <div class="form-group"><label>Margem (%)</label><input type="number" id="editMargem" value="${item.margem}" min="0" step="1"></div></div>
+                <div class="modal-actions"><button class="btn-cancel" id="editCancel">Cancelar</button><button class="btn-save" id="editSave">Salvar</button></div></div>`;
             document.body.appendChild(overlay);
-
-            overlay.addEventListener('click', (e) => { if (e.target === overlay) overlay.remove(); });
+            overlay.addEventListener('click', e => { if(e.target===overlay) overlay.remove(); });
             document.getElementById('editCancel').addEventListener('click', () => overlay.remove());
             document.getElementById('editSave').addEventListener('click', () => {
                 const newDesc = document.getElementById('editDesc').value.trim();
-                const newQtd = parseInt(document.getElementById('editQtd').value) || 0;
-                const newPreco = parseFloat(document.getElementById('editPreco').value) || 0;
-                const newMargem = parseFloat(document.getElementById('editMargem').value) || 0;
-
-                if (!newDesc || newQtd <= 0 || newPreco <= 0) {
-                    showToast('Preencha todos os campos corretamente.', 'error');
-                    return;
-                }
-
-                item.descricao = newDesc;
-                item.quantidade = newQtd;
-                item.precoCompra = newPreco;
-                item.margem = newMargem;
-                item.sugestaoVenda = calcSugestao(newPreco, newMargem);
-
-                saveToStorage();
-                renderList();
-                updateSummary();
-                overlay.remove();
-                showToast(`"${escapeHtml(newDesc)}" atualizado!`);
+                const newQtd = parseInt(document.getElementById('editQtd').value)||0;
+                const newPreco = parseFloat(document.getElementById('editPreco').value)||0;
+                const newMargem = parseFloat(document.getElementById('editMargem').value)||0;
+                if (!newDesc || newQtd<=0 || newPreco<=0) { showToast('Preencha corretamente.', 'error'); return; }
+                item.descricao = newDesc; item.quantidade = newQtd; item.precoCompra = newPreco; item.margem = newMargem; item.sugestaoVenda = calcSugestao(newPreco, newMargem);
+                saveAll(); renderCompras(); overlay.remove(); showToast('Produto atualizado.');
             });
         };
 
-        // ---------- Renderização com busca e ordenação segura ----------
-        function renderList() {
+        function renderCompras() {
             const query = searchInput.value.toLowerCase().trim();
             let filtered = items.filter(i => i.descricao.toLowerCase().includes(query));
-
-            if (sortActive) {
-                filtered.sort((a, b) => {
-                    return sortAsc ? a.precoCompra - b.precoCompra : b.precoCompra - a.precoCompra;
-                });
-            }
-
+            if (sortActive) filtered.sort((a,b) => sortAsc ? a.precoCompra - b.precoCompra : b.precoCompra - a.precoCompra);
             listCountEl.textContent = filtered.length;
-
-            if (filtered.length === 0) {
-                itemListEl.innerHTML = `
-                    <div class="empty-state">
-                        <i class="fas fa-basket-shopping"></i>
-                        <p>${items.length === 0 ? 'Nenhum produto na lista' : 'Nenhum resultado encontrado'}</p>
-                        <span>${items.length === 0 ? 'Adicione produtos usando o formulário acima' : 'Tente outro termo de busca'}</span>
-                    </div>
-                `;
-                return;
-            }
-
-            itemListEl.innerHTML = filtered.map(item => {
-                const custoTotal = item.precoCompra * item.quantidade;
-                const receitaEsperada = item.sugestaoVenda * item.quantidade;
-                const lucro = receitaEsperada - custoTotal;
-                const safeDesc = escapeHtml(item.descricao);
-
-                return `
-                    <article class="item-card" data-id="${item.id}">
-                        <div class="item-info">
-                            <div class="item-desc">${safeDesc}</div>
-                            <div class="item-details">
-                                <div class="detail"><i class="fas fa-layer-group"></i> <span>${item.quantidade} un.</span></div>
-                                <div class="detail"><i class="fas fa-arrow-down"></i> <span class="highlight-yellow">${formatCurrency(item.precoCompra)}/un</span></div>
-                                <div class="detail"><i class="fas fa-arrow-up"></i> <span class="highlight-green">${formatCurrency(item.sugestaoVenda)}/un</span></div>
-                                <div class="detail"><i class="fas fa-coins"></i> <span>Custo: ${formatCurrency(custoTotal)}</span></div>
-                                <div class="detail"><i class="fas fa-chart-line"></i> <span class="highlight-blue">Lucro: ${formatCurrency(lucro)}</span></div>
-                                <div class="detail"><i class="fas fa-percent"></i> <span>${item.margem}%</span></div>
-                            </div>
-                        </div>
-                        <div class="item-actions">
-                            <button class="btn-icon edit" onclick="editItem(${item.id})" title="Editar"><i class="fas fa-pen"></i></button>
-                            <button class="btn-icon delete" onclick="removeItem(${item.id})" title="Remover"><i class="fas fa-xmark"></i></button>
-                        </div>
-                    </article>
-                `;
+            if (!filtered.length) { itemListEl.innerHTML = `<div class="empty-state"><i class="fas fa-box-open"></i><p>${items.length===0 ? 'Estoque vazio' : 'Nada encontrado'}</p></div>`; return; }
+            itemListEl.innerHTML = filtered.map(i => {
+                const custo = i.precoCompra * i.quantidade, receita = i.sugestaoVenda * i.quantidade, lucro = receita - custo;
+                return `<article class="item-card"><div class="item-info"><div class="item-desc">${escapeHtml(i.descricao)}</div><div class="item-details"><div class="detail"><i class="fas fa-layer-group"></i> ${i.quantidade} un.</div><div class="detail"><i class="fas fa-arrow-down"></i> <span class="highlight-yellow">${formatCurrency(i.precoCompra)}/un</span></div><div class="detail"><i class="fas fa-arrow-up"></i> <span class="highlight-green">${formatCurrency(i.sugestaoVenda)}/un</span></div><div class="detail"><i class="fas fa-coins"></i> Custo: ${formatCurrency(custo)}</div><div class="detail"><i class="fas fa-chart-line"></i> <span class="highlight-blue">Lucro: ${formatCurrency(lucro)}</span></div><div class="detail"><i class="fas fa-percent"></i> ${i.margem}%</div></div></div><div class="item-actions"><button class="btn-icon edit" onclick="editItem(${i.id})"><i class="fas fa-pen"></i></button><button class="btn-icon delete" onclick="removeItem(${i.id})"><i class="fas fa-xmark"></i></button></div></article>`;
             }).join('');
         }
 
-        // ---------- Atualizar cards de resumo (com animação) ----------
-        function animateValue(el, target, isCurrency) {
-            let current = 0;
-            const raw = el.textContent.replace(/[R$\s]/g, '').replace('.', '').replace(',', '.');
-            const parsed = parseFloat(raw);
-            if (!isNaN(parsed)) current = parsed;
-            const diff = target - current;
-            const steps = 20;
-            let step = 0;
-            function tick() {
-                step++;
-                const progress = step / steps;
-                const eased = 1 - Math.pow(1 - progress, 3);
-                const val = current + diff * eased;
-                el.textContent = isCurrency ? formatCurrency(val) : Math.round(val);
-                if (step < steps) requestAnimationFrame(tick);
-                else el.textContent = isCurrency ? formatCurrency(target) : target;
-            }
-            requestAnimationFrame(tick);
-        }
-
         function updateSummary() {
-            const totalQtd = items.reduce((sum, i) => sum + i.quantidade, 0);
-            const totalCost = items.reduce((sum, i) => sum + (i.precoCompra * i.quantidade), 0);
-            const totalRevenue = items.reduce((sum, i) => sum + (i.sugestaoVenda * i.quantidade), 0);
-            animateValue(totalItemsEl, totalQtd, false);
-            animateValue(totalCostEl, totalCost, true);
-            animateValue(totalRevenueEl, totalRevenue, true);
+            const totalQtd = items.reduce((s,i)=>s+i.quantidade,0);
+            const totalCost = items.reduce((s,i)=>s+(i.precoCompra*i.quantidade),0);
+            const totalRevenue = items.reduce((s,i)=>s+(i.sugestaoVenda*i.quantidade),0);
+            totalItemsEl.textContent = totalQtd;
+            totalCostEl.textContent = formatCurrency(totalCost);
+            totalRevenueEl.textContent = formatCurrency(totalRevenue);
         }
 
-        // ---------- Ordenação com feedback visual ----------
         function toggleSort() {
-            if (!sortActive) {
-                sortActive = true;
-                sortAsc = true;
-                sortBtn.classList.add('active');
-            } else {
-                sortAsc = !sortAsc;
-            }
-            const icon = sortBtn.querySelector('i');
-            icon.className = sortAsc ? 'fas fa-arrow-down-short-wide' : 'fas fa-arrow-up-short-wide';
-            renderList();
+            if (!sortActive) { sortActive=true; sortAsc=true; sortBtn.classList.add('active'); }
+            else { sortAsc = !sortAsc; }
+            sortBtn.querySelector('i').className = sortAsc ? 'fas fa-arrow-down-short-wide' : 'fas fa-arrow-up-short-wide';
+            renderCompras();
         }
         sortBtn.addEventListener('click', toggleSort);
+        searchInput.addEventListener('input', renderCompras);
+        btnClear.addEventListener('click', () => { if(items.length && confirm(`Remover ${items.length} produtos?`)) { items=[]; saveAll(); renderCompras(); updateSummary(); showToast('Estoque limpo.','error'); } });
 
-        // ---------- Busca em tempo real ----------
-        searchInput.addEventListener('input', renderList);
+        // ----- Lista de Desejos com Finalização -----
+        function addDesejo() {
+            const desc = desejoDesc.value.trim();
+            let qtd = parseInt(desejoQtd.value) || 1;
+            if (!desc) { showToast('Descreva o produto desejado.', 'error'); desejoDesc.focus(); return; }
+            if (qtd < 1) qtd = 1;
+            desejos.unshift({ id: Date.now()+Math.random(), descricao: desc, quantidade: qtd });
+            saveAll(); renderDesejos();
+            desejoDesc.value = ''; desejoQtd.value = '1'; desejoDesc.focus();
+            showToast(`"${escapeHtml(desc)}" adicionado à lista de desejos.`);
+        }
+        btnAddDesejo.addEventListener('click', addDesejo);
 
-        // ---------- Limpar tudo com modal de confirmação ----------
-        btnClear.addEventListener('click', () => {
-            if (items.length === 0) {
-                showToast('A lista já está vazia.', 'error');
-                return;
-            }
-            const overlay = document.createElement('div');
-            overlay.className = 'modal-overlay';
+        // Finalizar um item específico
+        window.finalizarDesejo = (id) => {
+            const desejo = desejos.find(d => d.id === id);
+            if (!desejo) return;
+            abrirModalFinalizar(desejo, false);
+        };
+
+        // Finalizar todos os desejos
+        finalizarTodosBtn.addEventListener('click', () => {
+            if (desejos.length === 0) { showToast('Nenhum desejo para finalizar.', 'error'); return; }
+            abrirModalFinalizar(null, true);
+        });
+
+        function abrirModalFinalizar(desejoUnico, todos) {
+            const overlay = document.createElement('div'); overlay.className = 'modal-overlay';
+            const titulo = todos ? 'Finalizar Todos os Desejos' : `Finalizar: ${escapeHtml(desejoUnico.descricao)}`;
             overlay.innerHTML = `
-                <div class="modal-content" style="text-align:center;">
-                    <h3 style="justify-content:center;"><i class="fas fa-triangle-exclamation" style="color:var(--danger)"></i> Confirmar Exclusão</h3>
-                    <p style="color:var(--fg-muted); margin-bottom:8px;">Deseja remover todos os ${items.length} produto(s) da lista?</p>
-                    <p style="color:var(--fg-muted); font-size:0.85rem; opacity:0.6;">Esta ação não pode ser desfeita.</p>
-                    <div class="modal-actions" style="justify-content:center; margin-top:20px;">
-                        <button class="btn-cancel" id="clearCancel">Cancelar</button>
-                        <button class="btn-save" style="background:var(--danger);" id="clearConfirm">Remover Todos</button>
+                <div class="modal-content">
+                    <h3><i class="fas fa-cart-arrow-down"></i> ${titulo}</h3>
+                    <div class="form-grid">
+                        <div class="form-group"><label>Preço de Compra (un.) (R$)</label><input type="number" id="pedidoPreco" step="0.01" placeholder="0,00"></div>
+                        <div class="form-group"><label>Margem de Lucro (%)</label><input type="number" id="pedidoMargem" step="1" value="50" placeholder="50"></div>
                     </div>
+                    <div class="modal-actions"><button class="btn-cancel" id="cancelFinalizar">Cancelar</button><button class="btn-save" id="confirmFinalizar">Finalizar Pedido</button></div>
                 </div>
             `;
             document.body.appendChild(overlay);
-            overlay.addEventListener('click', (e) => { if (e.target === overlay) overlay.remove(); });
-            document.getElementById('clearCancel').addEventListener('click', () => overlay.remove());
-            document.getElementById('clearConfirm').addEventListener('click', () => {
-                items = [];
-                saveToStorage();
-                renderList();
-                updateSummary();
+            overlay.addEventListener('click', e => { if(e.target===overlay) overlay.remove(); });
+            document.getElementById('cancelFinalizar').addEventListener('click', () => overlay.remove());
+            document.getElementById('confirmFinalizar').addEventListener('click', () => {
+                const preco = parseFloat(document.getElementById('pedidoPreco').value) || 0;
+                const margem = parseFloat(document.getElementById('pedidoMargem').value) || 0;
+                if (preco <= 0) { showToast('Informe um preço de compra válido.', 'error'); return; }
+                if (todos) {
+                    // Move todos os desejos para o estoque com os mesmos preço/margem
+                    const novosItens = desejos.map(d => ({
+                        id: Date.now() + Math.random(),
+                        descricao: d.descricao,
+                        quantidade: d.quantidade,
+                        precoCompra: preco,
+                        margem: margem,
+                        sugestaoVenda: calcSugestao(preco, margem)
+                    }));
+                    items.unshift(...novosItens);
+                    desejos = [];
+                    saveAll(); renderCompras(); renderDesejos(); updateSummary();
+                    showToast(`${novosItens.length} produto(s) finalizado(s) e adicionado(s) ao estoque.`);
+                } else {
+                    // Move apenas o desejo específico
+                    const newItem = {
+                        id: Date.now() + Math.random(),
+                        descricao: desejoUnico.descricao,
+                        quantidade: desejoUnico.quantidade,
+                        precoCompra: preco,
+                        margem: margem,
+                        sugestaoVenda: calcSugestao(preco, margem)
+                    };
+                    items.unshift(newItem);
+                    desejos = desejos.filter(d => d.id !== desejoUnico.id);
+                    saveAll(); renderCompras(); renderDesejos(); updateSummary();
+                    showToast(`"${escapeHtml(desejoUnico.descricao)}" finalizado e adicionado ao estoque.`);
+                }
                 overlay.remove();
-                showToast('Lista limpa com sucesso!', 'error');
+            });
+        }
+
+        window.removeDesejo = (id) => {
+            const d = desejos.find(dd => dd.id === id);
+            if (!d) return;
+            desejos = desejos.filter(dd => dd.id !== id);
+            saveAll(); renderDesejos();
+            showToast(`"${escapeHtml(d.descricao)}" removido dos desejos.`, 'error');
+        };
+        window.editDesejo = (id) => {
+            const d = desejos.find(dd => dd.id === id);
+            if (!d) return;
+            const overlay = document.createElement('div'); overlay.className = 'modal-overlay';
+            overlay.innerHTML = `<div class="modal-content"><h3><i class="fas fa-pen-to-square"></i> Editar Desejo</h3>
+                <div class="form-grid"><div class="form-group full"><label>Produto</label><input type="text" id="editDesc" value="${escapeAttr(d.descricao)}"></div>
+                <div class="form-group"><label>Quantidade</label><input type="number" id="editQtd" value="${d.quantidade}" min="1" step="1"></div></div>
+                <div class="modal-actions"><button class="btn-cancel" id="editCancel">Cancelar</button><button class="btn-save" id="editSave">Salvar</button></div></div>`;
+            document.body.appendChild(overlay);
+            overlay.addEventListener('click', e => { if(e.target===overlay) overlay.remove(); });
+            document.getElementById('editCancel').addEventListener('click', () => overlay.remove());
+            document.getElementById('editSave').addEventListener('click', () => {
+                const newDesc = document.getElementById('editDesc').value.trim();
+                const newQtd = parseInt(document.getElementById('editQtd').value)||1;
+                if (!newDesc) { showToast('Descrição obrigatória.', 'error'); return; }
+                d.descricao = newDesc; d.quantidade = newQtd;
+                saveAll(); renderDesejos(); overlay.remove(); showToast('Desejo atualizado.');
+            });
+        };
+
+        function renderDesejos() {
+            const query = searchDesejo.value.toLowerCase().trim();
+            let filtered = desejos.filter(d => d.descricao.toLowerCase().includes(query));
+            desejoCountEl.textContent = filtered.length;
+            if (!filtered.length) { desejoListEl.innerHTML = `<div class="empty-state"><i class="fas fa-heart-broken"></i><p>${desejos.length===0 ? 'Nenhum desejo adicionado' : 'Nada encontrado'}</p></div>`; return; }
+            desejoListEl.innerHTML = filtered.map(d => {
+                const qtdText = d.quantidade > 1 ? `${d.quantidade} unidades` : `${d.quantidade} unidade`;
+                return `<article class="item-card wishlist-card"><div class="item-info"><div class="item-desc">✨ ${escapeHtml(d.descricao)}</div><div class="item-details"><div class="detail"><i class="fas fa-box"></i> ${qtdText}</div></div></div><div class="item-actions"><button class="btn-icon edit" onclick="editDesejo(${d.id})"><i class="fas fa-pen"></i></button><button class="btn-icon btn-buy" onclick="finalizarDesejo(${d.id})"><i class="fas fa-cart-plus"></i></button><button class="btn-icon delete" onclick="removeDesejo(${d.id})"><i class="fas fa-xmark"></i></button></div></article>`;
+            }).join('');
+        }
+        searchDesejo.addEventListener('input', renderDesejos);
+        btnClearDesejos.addEventListener('click', () => { if(desejos.length && confirm(`Remover ${desejos.length} desejo(s)?`)) { desejos=[]; saveAll(); renderDesejos(); showToast('Lista de desejos limpa.','error'); } });
+
+        // ----- Abas -----
+        const tabBtns = document.querySelectorAll('.tab-btn');
+        const panes = document.querySelectorAll('.tab-pane');
+        tabBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const tabId = btn.getAttribute('data-tab');
+                tabBtns.forEach(b => b.classList.remove('active'));
+                panes.forEach(p => p.classList.remove('active-pane'));
+                btn.classList.add('active');
+                document.getElementById(`tab-${tabId}`).classList.add('active-pane');
+                if (tabId === 'compras') { renderCompras(); updateSummary(); }
+                else { renderDesejos(); }
             });
         });
 
-        // ---------- Inicialização ----------
-        renderList();
-        updateSummary();
-        updateSugestao();
-
-        // Persistir ordenação ativa? por padrão falso
+        // ----- Inicialização -----
+        function init() { renderCompras(); updateSummary(); renderDesejos(); }
+        init();
     </script>
 </body>
-</html>
+                                                                                    </html>
