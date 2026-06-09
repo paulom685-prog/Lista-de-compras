@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-    <title>ShoppingList Pro - Lista de Compras Inteligente</title>
+    <title>Zapia ShoppingList Pro - Lista de Compras Inteligente</title>
     <style>
         * {
             margin: 0;
@@ -25,6 +25,7 @@
             --border: #dfe6e9;
             --shadow: 0 4px 6px rgba(0,0,0,0.1);
             --success: #00b894;
+            --edit: #6c5ce7;
         }
 
         .dark-mode {
@@ -36,6 +37,7 @@
             --primary-hover: #00c7c7;
             --border: #57606f;
             --shadow: 0 4px 6px rgba(0,0,0,0.3);
+            --edit: #a29bfe;
         }
 
         body {
@@ -125,12 +127,12 @@
             aspect-ratio: 1;
         }
 
-        .btn-danger {
-            background: var(--danger);
+        .btn-edit {
+            background: var(--edit);
             color: white;
         }
 
-        .btn-danger:hover {
+        .btn-edit:hover {
             opacity: 0.9;
             transform: translateY(-1px);
         }
@@ -144,6 +146,88 @@
             margin-bottom: 20px;
             border: 1px solid var(--border);
             transition: all 0.3s ease;
+        }
+
+        /* Modal de Edição */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            animation: fadeIn 0.3s;
+        }
+
+        .modal-content {
+            background-color: var(--bg-card);
+            margin: 10% auto;
+            padding: 25px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            animation: slideDown 0.3s;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .modal-header h3 {
+            font-size: 1.3rem;
+            color: var(--primary);
+        }
+
+        .close {
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            color: var(--text-muted);
+            transition: 0.2s;
+        }
+
+        .close:hover {
+            color: var(--danger);
+        }
+
+        .modal-form-group {
+            margin-bottom: 15px;
+        }
+
+        .modal-form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .modal-form-group input,
+        .modal-form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: var(--bg-body);
+            color: var(--text-main);
+            font-size: 14px;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .modal-buttons button {
+            flex: 1;
         }
 
         /* Formulário Responsivo */
@@ -175,15 +259,6 @@
             box-shadow: 0 0 0 2px rgba(0, 184, 148, 0.1);
         }
 
-        input[type="number"] {
-            -moz-appearance: textfield;
-        }
-
-        input[type="number"]::-webkit-inner-spin-button,
-        input[type="number"]::-webkit-outer-spin-button {
-            opacity: 0.5;
-        }
-
         /* Header da Lista */
         .list-header {
             display: flex;
@@ -206,6 +281,8 @@
             list-style: none;
             padding: 0;
             margin: 0;
+            max-height: 500px;
+            overflow-y: auto;
         }
 
         .item {
@@ -216,6 +293,11 @@
             gap: 12px;
             transition: all 0.2s ease;
             animation: slideIn 0.3s ease;
+            position: relative;
+        }
+
+        .item:hover {
+            background: var(--bg-body);
         }
 
         @keyframes slideIn {
@@ -226,6 +308,22 @@
             to {
                 opacity: 1;
                 transform: translateX(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
             }
         }
 
@@ -299,6 +397,11 @@
             text-align: right;
         }
 
+        .item-actions {
+            display: flex;
+            gap: 5px;
+        }
+
         /* Resumo */
         .summary {
             display: flex;
@@ -355,6 +458,12 @@
                 width: calc(100% - 36px);
             }
 
+            .item-actions {
+                margin-left: 36px;
+                width: calc(100% - 36px);
+                justify-content: flex-end;
+            }
+
             .list-header {
                 flex-direction: column;
                 align-items: stretch;
@@ -367,6 +476,11 @@
             .btn {
                 padding: 8px 12px;
                 font-size: 13px;
+            }
+
+            .modal-content {
+                margin: 20% auto;
+                padding: 20px;
             }
         }
 
@@ -396,7 +510,6 @@
             border-radius: 10px;
         }
 
-        /* Botão flutuante para mobile (opcional) */
         .empty-state {
             text-align: center;
             padding: 40px 20px;
@@ -412,7 +525,7 @@
             <svg class="icon logo-icon" viewBox="0 0 24 24" style="width: 32px; height: 32px;">
                 <path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49c.08-.14.12-.31.12-.48 0-.55-.45-1-1-1H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/>
             </svg>
-            LISTA DE COMPRAS
+            Zapia ShoppingList Pro
         </h1>
         <div style="display: flex; gap: 10px;">
             <button id="theme-toggle" class="btn btn-outline btn-icon" title="Alternar Tema">
@@ -500,20 +613,74 @@
     </div>
 </div>
 
+<!-- Modal de Edição -->
+<div id="editModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>✏️ Editar Item</h3>
+            <span class="close">&times;</span>
+        </div>
+        <div class="modal-form-group">
+            <label>Nome do Item</label>
+            <input type="text" id="edit-name" placeholder="Nome">
+        </div>
+        <div class="modal-form-group">
+            <label>Quantidade</label>
+            <input type="number" id="edit-qty" min="1" step="1">
+        </div>
+        <div class="modal-form-group">
+            <label>Unidade</label>
+            <select id="edit-unit">
+                <option value="un">unidade(s)</option>
+                <option value="kg">kg</option>
+                <option value="g">g</option>
+                <option value="L">L</option>
+                <option value="ml">ml</option>
+                <option value="pct">pacote(s)</option>
+                <option value="cx">caixa(s)</option>
+            </select>
+        </div>
+        <div class="modal-form-group">
+            <label>Preço (R$)</label>
+            <input type="number" id="edit-price" step="0.01" min="0">
+        </div>
+        <div class="modal-form-group">
+            <label>Categoria</label>
+            <select id="edit-category">
+                <option value="Geral">📂 Geral</option>
+                <option value="Mercado">🛒 Mercado</option>
+                <option value="Hortifruti">🍎 Hortifruti</option>
+                <option value="Açougue">🥩 Açougue</option>
+                <option value="Padaria">🥖 Padaria</option>
+                <option value="Laticínios">🧀 Laticínios</option>
+                <option value="Limpeza">🧼 Limpeza</option>
+                <option value="Higiene">🪥 Higiene</option>
+                <option value="Bebidas">🥤 Bebidas</option>
+                <option value="Pet">🐾 Pet</option>
+            </select>
+        </div>
+        <div class="modal-buttons">
+            <button id="save-edit-btn" class="btn btn-primary">💾 Salvar</button>
+            <button id="cancel-edit-btn" class="btn btn-outline">❌ Cancelar</button>
+        </div>
+    </div>
+</div>
+
 <script>
     // ==================== BANCO DE DADOS LOCAL ====================
     let items = JSON.parse(localStorage.getItem('zapia_shopping_list')) || [];
+    let currentEditId = null;
 
-    // ==================== FUNÇÕES PRINCIPAIS (SEPARADAS POR BOTÕES) ====================
+    // ==================== FUNÇÕES PRINCIPAIS ====================
     
-    // 1. Salvar no localStorage e renderizar
+    // Salvar no localStorage e renderizar
     function saveAndRender() {
         localStorage.setItem('zapia_shopping_list', JSON.stringify(items));
         renderList();
         updateTotalAndCount();
     }
 
-    // 2. Adicionar item (acionado pelo botão Adicionar)
+    // Adicionar item
     function addItem() {
         const nameInput = document.getElementById('item-name');
         const name = nameInput.value.trim();
@@ -551,7 +718,55 @@
         showToast(`✅ "${name}" adicionado à lista!`, 'success');
     }
 
-    // 3. Alternar status de compra
+    // Abrir modal de edição
+    function openEditModal(id) {
+        const item = items.find(i => i.id === id);
+        if (!item) return;
+        
+        currentEditId = id;
+        document.getElementById('edit-name').value = item.name;
+        document.getElementById('edit-qty').value = item.qty;
+        document.getElementById('edit-unit').value = item.unit;
+        document.getElementById('edit-price').value = item.price;
+        document.getElementById('edit-category').value = item.category;
+        
+        document.getElementById('editModal').style.display = 'block';
+    }
+
+    // Salvar edição
+    function saveEdit() {
+        if (!currentEditId) return;
+        
+        const itemIndex = items.findIndex(i => i.id === currentEditId);
+        if (itemIndex === -1) return;
+        
+        const newName = document.getElementById('edit-name').value.trim();
+        if (!newName) {
+            showToast('⚠️ O nome do item não pode ficar vazio!', 'warning');
+            return;
+        }
+        
+        items[itemIndex] = {
+            ...items[itemIndex],
+            name: newName,
+            qty: parseFloat(document.getElementById('edit-qty').value) || 1,
+            unit: document.getElementById('edit-unit').value,
+            price: parseFloat(document.getElementById('edit-price').value) || 0,
+            category: document.getElementById('edit-category').value
+        };
+        
+        closeModal();
+        saveAndRender();
+        showToast(`✏️ Item atualizado com sucesso!`, 'success');
+    }
+
+    // Fechar modal
+    function closeModal() {
+        document.getElementById('editModal').style.display = 'none';
+        currentEditId = null;
+    }
+
+    // Alternar status de compra
     function toggleCheck(id) {
         const item = items.find(i => i.id === id);
         if (item) {
@@ -562,7 +777,7 @@
         }
     }
 
-    // 4. Remover item individual
+    // Remover item individual
     function removeItem(id) {
         const item = items.find(i => i.id === id);
         if (item && confirm(`Remover "${item.name}" da lista?`)) {
@@ -572,7 +787,7 @@
         }
     }
 
-    // 5. Limpar todos os itens comprados
+    // Limpar itens comprados
     function clearCheckedItems() {
         const checkedItems = items.filter(i => i.checked);
         if (checkedItems.length === 0) {
@@ -587,7 +802,7 @@
         }
     }
 
-    // 6. Exportar dados para JSON
+    // Exportar dados
     function exportData() {
         if (items.length === 0) {
             showToast('📭 Lista vazia, nada para exportar', 'warning');
@@ -606,7 +821,7 @@
         showToast('💾 Lista exportada com sucesso!', 'success');
     }
 
-    // 7. Ordenar por Nome (alfabético)
+    // Ordenar por Nome
     function sortByName() {
         const sorted = [...items].sort((a, b) => a.name.localeCompare(b.name));
         items = sorted;
@@ -614,7 +829,7 @@
         showToast('🔤 Lista ordenada por nome', 'info');
     }
 
-    // 8. Ordenar por Categoria
+    // Ordenar por Categoria
     function sortByCategory() {
         const sorted = [...items].sort((a, b) => a.category.localeCompare(b.category));
         items = sorted;
@@ -622,7 +837,7 @@
         showToast('📂 Lista ordenada por categoria', 'info');
     }
 
-    // 9. Alternar tema (Dark/Light)
+    // Alternar tema
     function toggleTheme() {
         document.body.classList.toggle('dark-mode');
         const isDark = document.body.classList.contains('dark-mode');
@@ -632,7 +847,6 @@
 
     // ==================== FUNÇÕES AUXILIARES ====================
     
-    // Mapeamento de cores para categorias
     const categoryColors = {
         'Mercado': '#74b9ff',
         'Hortifruti': '#55efc4',
@@ -646,7 +860,6 @@
         'Geral': '#dfe6e9'
     };
 
-    // Sistema de notificações simples (toast)
     function showToast(message, type = 'info') {
         const toast = document.createElement('div');
         toast.textContent = message;
@@ -675,7 +888,6 @@
         }, 2500);
     }
 
-    // Renderizar lista principal
     function renderList() {
         const list = document.getElementById('shopping-list');
         if (!list) return;
@@ -685,7 +897,6 @@
             return;
         }
 
-        // Ordenação padrão: não comprados primeiro
         const sortedItems = [...items].sort((a, b) => {
             if (a.checked !== b.checked) return a.checked ? 1 : -1;
             return 0;
@@ -715,17 +926,24 @@
                 <div class="item-price">
                     ${subtotal > 0 ? `R$ ${subtotal.toFixed(2)}` : '—'}
                 </div>
-                <button class="btn btn-outline btn-icon remove-btn" data-id="${item.id}" style="border:none;" title="Remover">
-                    <svg class="icon" style="fill: var(--danger)" viewBox="0 0 24 24">
-                        <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/>
-                    </svg>
-                </button>
+                <div class="item-actions">
+                    <button class="btn btn-outline btn-icon edit-btn" data-id="${item.id}" title="Editar">
+                        <svg class="icon" viewBox="0 0 24 24">
+                            <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/>
+                        </svg>
+                    </button>
+                    <button class="btn btn-outline btn-icon remove-btn" data-id="${item.id}" title="Remover">
+                        <svg class="icon" style="fill: var(--danger)" viewBox="0 0 24 24">
+                            <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/>
+                        </svg>
+                    </button>
+                </div>
             `;
             
             list.appendChild(li);
         });
         
-        // Adicionar eventos dinâmicos
+        // Adicionar eventos
         document.querySelectorAll('.checkbox').forEach(cb => {
             cb.addEventListener('click', (e) => {
                 e.stopPropagation();
@@ -741,9 +959,16 @@
                 removeItem(id);
             });
         });
+        
+        document.querySelectorAll('.edit-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const id = parseInt(btn.dataset.id);
+                openEditModal(id);
+            });
+        });
     }
 
-    // Atualizar total e contador
     function updateTotalAndCount() {
         const countEl = document.getElementById('items-count');
         const totalEl = document.getElementById('total-price');
@@ -760,7 +985,6 @@
         totalEl.innerHTML = `R$ ${total.toFixed(2)}`;
     }
 
-    // Prevenir XSS
     function escapeHtml(str) {
         const div = document.createElement('div');
         div.textContent = str;
@@ -769,20 +993,26 @@
 
     // ==================== INICIALIZAÇÃO E EVENTOS ====================
     
-    // Carregar tema salvo
     if (localStorage.getItem('theme') === 'dark') {
         document.body.classList.add('dark-mode');
     }
     
-    // Associar eventos aos botões
     document.getElementById('add-item-btn').addEventListener('click', addItem);
     document.getElementById('export-btn').addEventListener('click', exportData);
     document.getElementById('clear-checked-btn').addEventListener('click', clearCheckedItems);
     document.getElementById('sort-name-btn').addEventListener('click', sortByName);
     document.getElementById('sort-category-btn').addEventListener('click', sortByCategory);
     document.getElementById('theme-toggle').addEventListener('click', toggleTheme);
+    document.getElementById('save-edit-btn').addEventListener('click', saveEdit);
+    document.getElementById('cancel-edit-btn').addEventListener('click', closeModal);
     
-    // Permitir adicionar com Enter no campo nome
+    document.querySelector('.close').addEventListener('click', closeModal);
+    window.addEventListener('click', (e) => {
+        if (e.target === document.getElementById('editModal')) {
+            closeModal();
+        }
+    });
+    
     document.getElementById('item-name').addEventListener('keypress', (e) => {
         if (e.key === 'Enter') {
             e.preventDefault();
@@ -790,11 +1020,9 @@
         }
     });
     
-    // Renderização inicial
     renderList();
     updateTotalAndCount();
     
-    // Adicionar animação CSS
     const style = document.createElement('style');
     style.textContent = `
         @keyframes slideUp {
